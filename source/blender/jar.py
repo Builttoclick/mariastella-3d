@@ -1,9 +1,10 @@
 """jar.py   The honey jar in Blender Cycles, all in code. Run:
 Blender -b --factory-startup -P blender/jar.py -- <work dir from prep.py> <out.png> '{"w":1080,"h":1350,"spp":256,"jar":"j500","turn":0.16,"el":5,"dist":470,"y":0,"gpu":1}'
+Film: "film":"turn" (one turn, loops) or "film":"fill" (the honey falls in, the lid closes) with "secs" and "fps"; then <out> is a folder, one PNG per frame, and frames that are already there are skipped, so it can stop and go on another day. "part":[a,b] renders only those frames. "cut":1 = no table, transparent background.
 1 Blender unit = 1 cm. Live model x,y,z -> Blender x,-z,y. Three clean surfaces: air/plastic, plastic/honey, honey/air, each with its own index."""
 import bpy, sys, json, math, os, time
 import numpy as np
-A = sys.argv[sys.argv.index('--') + 1:]; W, OUT = A[:2]; o = dict(w=1080, h=1350, spp=256, jar='j500', turn=.16, el=5, dist=470, y=0, gpu=1, exp=.92, ap=5, dn=1, fov=21, key=6.4, fill=.30, back=26, world=1.0, look='AgX - Medium High Contrast', set='day', both=0, shift=0., narrow=0, sig=[.034, .070, .170], sca=.010, g=.88); o.update(json.loads(A[2]) if len(A) > 2 else {})
+A = sys.argv[sys.argv.index('--') + 1:]; W, OUT = A[:2]; o = dict(w=1080, h=1350, spp=256, jar='j500', turn=.16, el=5, dist=470, y=0, gpu=1, exp=.92, ap=5, dn=1, fov=21, key=6.4, fill=.30, back=26, world=1.0, look='AgX - Medium High Contrast', set='day', both=0, shift=0., narrow=0, film='', secs=8, fps=30, part=None, cut=0, open=0, border=None, level=None, stream=0., sig=[.034, .070, .170], sca=.010, g=.88); o.update(json.loads(A[2]) if len(A) > 2 else {})
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JARS = json.load(open(HERE + '/jars.json')); U = .1; N_PET, N_HON = 1.575, 1.490; LIDS = {'j500': (.285, .138, .047), 'j250': (.830, .500, .003)}
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; T0 = time.time()
 
@@ -44,9 +45,11 @@ honey, t, out = material('honey'); geo = node(t, 'ShaderNodeNewGeometry'); sep =
 top = node(t, 'ShaderNodeAttribute', attribute_name='top'); ior = node(t, 'ShaderNodeMix', {'Factor': top.outputs['Fac'], 2: N_HON / N_PET, 3: N_HON}); g = node(t, 'ShaderNodeBsdfGlass', {'Color': (1, 1, 1, 1), 'Roughness': 0., 'IOR': ior.outputs[0]}); t.links.new(g.outputs[0], out.inputs['Surface'])
 s = [v / U for v in o['sig']]; d = max(s) * 1.0001; ab = node(t, 'ShaderNodeVolumeAbsorption', {'Color': (*[1 - v / d for v in s], 1), 'Density': d}); scn = node(t, 'ShaderNodeVolumeScatter', {'Color': (1, .97, .90, 1), 'Density': o['sca'] / U, 'Anisotropy': o['g']}); ad = node(t, 'ShaderNodeAddShader', {0: ab.outputs[0], 1: scn.outputs[0]}); t.links.new(ad.outputs[0], out.inputs['Volume'])
 
+MATS = {}
+def once(f, name): return MATS.setdefault((f.__name__, name), f(name) if (f.__name__, name) not in MATS else None)
 def paper_(name):
     paper, t, out = material('label'); geo = node(t, 'ShaderNodeNewGeometry'); im = node(t, 'ShaderNodeTexImage', image=img(f"{W}/label-{name[1:]}.png"), interpolation='Cubic'); mul = node(t, 'ShaderNodeMix', {'Factor': 1., 6: im.outputs['Color'], 7: (.90, .885, .86, 1)}, data_type='RGBA', blend_type='MULTIPLY')
-    back_ = node(t, 'ShaderNodeMix', {'Factor': geo.outputs['Backfacing'], 6: mul.outputs[2], 7: (.80, .79, .76, 1)}, data_type='RGBA')
+    back_ = node(t, 'ShaderNodeMix', {'Factor': node(t, 'ShaderNodeAttribute', attribute_name='inner').outputs['Fac'], 6: mul.outputs[2], 7: (.80, .79, .76, 1)}, data_type='RGBA')
     fib = node(t, 'ShaderNodeTexNoise', {'Scale': 38., 'Detail': 3.}); bmp = node(t, 'ShaderNodeBump', {'Strength': .035, 'Distance': .002, 'Height': fib.outputs[0]})
     pr = node(t, 'ShaderNodeBsdfPrincipled', {'Base Color': back_.outputs[2], 'Roughness': .42, 'IOR': 1.45, 'Specular IOR Level': .45, 'Normal': bmp.outputs[0]}); tr = node(t, 'ShaderNodeBsdfTranslucent', {'Color': back_.outputs[2]}); mx = node(t, 'ShaderNodeMixShader', {0: .10, 1: pr.outputs[0], 2: tr.outputs[0]}); t.links.new(mx.outputs[0], out.inputs['Surface'])
     return paper
@@ -67,13 +70,22 @@ def lamp(name, L, soft=.16, grad=0.):  # a fabric softbox: brighter to one side,
     m.cycles.emission_sampling = 'FRONT_BACK'; em = node(t, 'ShaderNodeEmission', {'Color': (*L, 1), 'Strength': k}); t.links.new(em.outputs[0], out.inputs['Surface']); return m
 
 # ---------- the jar ----------
-def jar(name, x, turn):
-    global OX; OX = x; J = JARS[name]; H = J['honey']; paper, cap = paper_(name), cap_(name)
-    outer, cav = np.array(J['outer']), np.array(J['cavity']); RL, L0, L1 = J['label']; men = 1.7
-    c = even(cav); ih = np.interp(H + men, c[:, 1][np.argmax(c[:, 0] > 5):], c[:, 0][np.argmax(c[:, 0] > 5):]); low = c[c[:, 1] < H + men]; high = np.r_[[[ih, H + men]], c[c[:, 1] > H + men + .05]]
-    P = np.r_[even(outer), high[::-1]]; lathe('plastic', P, pet, wall=1.)
-    s_ = np.linspace(0, 1, 28)[1:]; curve = np.c_[ih - 5.5 * s_, H + men * np.exp(-s_ * 5.5 / 1.25)]; topc = np.r_[curve, np.c_[np.linspace(ih - 6.2, 0, 24), np.full(24, H)]]
-    side = np.r_[low, [[ih, H + men]]]; hon = lathe('honey', np.r_[side, topc], honey, wall=1.); at = hon.data.attributes.new('top', 'FLOAT', 'FACE'); hz = [1. if p.normal.z > .12 and p.center.z > (H - .5) * U and math.hypot(p.center.x, p.center.y) < (ih - .02) * U else 0. for p in hon.data.polygons]; at.data.foreach_set('value', hz)
+def body(name, x, H=None, stream=0., ends=300.):
+    """plastic and honey up to the level H (mm). stream = radius of the falling honey, one surface with the honey below; ends = where its tail is"""
+    global OX; OX = x; J = JARS[name]; H = H or J['honey']; outer, cav = np.array(J['outer']), np.array(J['cavity']); men = 1.7
+    c = even(cav); w = np.argmax(c[:, 0] > 5); ih = np.interp(H + men, c[w:, 1], c[w:, 0]); low = c[c[:, 1] < H + men]; high = np.r_[[[ih, H + men]], c[c[:, 1] > H + men + .05]]
+    eo = even(outer); rows = len(eo); ss = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+    def thread(r, y, a):  # the screw of the neck: 1.6 turns, .95 mm high
+        out = 0.; end = 1.6 * 2 * np.pi
+        for q in range(2): th = a + 2 * np.pi * q; out = np.maximum(out, ss(1.15 - np.abs(y - (J['lip'] - 3.2 - 3.7 * th / (2 * np.pi))) / 1.05) * ss(th / .4) * ss((end - th) / .4))
+        out = np.where(np.arange(len(r))[:, None] < rows, out, 0.); return r + .95 * out * (r > J['neck'] - 1.2), y
+    pl = lathe('plastic', np.r_[eo, high[::-1]], pet, wall=1., f=thread if o['open'] or o['film'] == 'fill' else None)
+    s_ = np.linspace(0, 1, 28)[1:]; curve = np.c_[ih - 5.5 * s_, H + men * np.exp(-s_ * 5.5 / 1.25)]
+    if stream: dy = np.r_[0, np.geomspace(.05, 14, 40), np.linspace(18, max(20, ends - H), 60)]; dy = dy[dy <= max(.3, ends - H)]; q = min(1, (ends - H) / 12); col = np.c_[stream * (1 + .0012 * dy) + 5.5 * np.exp(-dy / (1.15 * q + .02)), H + dy]; topc = np.r_[curve, np.c_[np.linspace(ih - 6.2, col[0, 0] + .3, 18), np.full(18, H)], col, [[stream * .6, col[-1, 1] + stream * .6], [0, col[-1, 1] + stream * .9]]]
+    else: topc = np.r_[curve, np.c_[np.linspace(ih - 6.2, 0, 24), np.full(24, H)]]
+    hon = lathe('honey', np.r_[low, [[ih, H + men]], topc], honey, wall=1.); at = hon.data.attributes.new('top', 'FLOAT', 'FACE'); r_ = lambda p: math.hypot(p.center.x, p.center.y) / U; at.data.foreach_set('value', [1. if p.center.z > (H - .5) * U and r_(p) < ih - .02 and (p.normal.z > .12 or r_(p) < 11) else 0. for p in hon.data.polygons]); return [pl, hon]
+def dress(name, x, turn, lid=1):
+    global OX; OX = x; J = JARS[name]; paper, cap = once(paper_, name), once(cap_, name); RL, L0, L1 = J['label']; obs = []
     # label: a sheet .1 mm thick with its own edge
     n = 720; rin, rout = RL + .03, RL + .13; V, F, UV = [], [], []
     prof = [(rin, L0), (rout - .03, L0), (rout, L0 + .03), (rout, L1 - .03), (rout - .03, L1), (rin, L1)]
@@ -83,19 +95,22 @@ def jar(name, x, turn):
     m = len(prof)
     for i in range(n):
         for j in range(m): F.append((i * m + j, (i + 1) * m + j, (i + 1) * m + (j + 1) % m, i * m + (j + 1) % m))
-    me = bpy.data.meshes.new('label'); me.from_pydata(V, [], F); uv = me.uv_layers.new(); [setattr(uv.data[l.index], 'uv', UV[l.vertex_index]) for l in me.loops]; me.materials.append(paper); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(30)); lb = bpy.data.objects.new('label', me); lb.location.x = OX * U; sc.collection.objects.link(lb)
+    me = bpy.data.meshes.new('label'); me.from_pydata(V, [], F); uv = me.uv_layers.new(); [setattr(uv.data[l.index], 'uv', UV[l.vertex_index]) for l in me.loops]; ia = me.attributes.new('inner', 'FLOAT', 'FACE'); ia.data.foreach_set('value', [1. if q % m == m - 1 else 0. for q in range(len(F))]); me.materials.append(paper); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(30)); lb = bpy.data.objects.new('label', me); lb.location.x = OX * U; sc.collection.objects.link(lb); obs.append(lb)
+    if not lid: return obs
     # lid with its ribs, and the band with its teeth
     R = J['ribs']; ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
     def ribs(r, y, a):
         on = np.abs(r - R['r']) < .3; m = ss((y - R['y0'] + .6) / 1.1) * (1 - ss((y - R['y1'] + .6) / 1.)); return r - np.where(on, R['a'] * m * ss((.5 + .5 * np.cos((a - turn) * R['n']) - .10) / .8), 0), y
-    lid = lathe('lid', even(J['lid'] + [J['lid'][0]] if False else J['lid'], .35), cap, n=R['n'] * 12, f=ribs); lid.data.set_sharp_from_angle(angle=math.radians(50))
+    top = lathe('lid', even(J['lid'] + [J['lid'][0]] if False else J['lid'], .35), cap, n=R['n'] * 12, f=ribs); top.data.set_sharp_from_angle(angle=math.radians(50)); obs.append(top)
     if J['band']:
-        y0, y1, nt = J['band']; teeth = lambda r, y, a: (r, np.where((y > y1 - 1.15) & (np.sin((a - turn) * nt + .7) < 0), y1 - 1.15, y)); B = [[31.9, y0], [32.85, y0], [33.1, y0 + .25], [33.1, y1 - 1.2], [33.1, y1 - .2], [32.95, y1], [31.9, y1], [31.9, y1 - 1.2], [31.9, y0]]; b = lathe('band', B, cap, n=960, f=teeth); b.data.set_sharp_from_angle(angle=math.radians(40))
-if o['both']: jar('j500', -43., o['turn']); jar('j250', 43., o['turn'])
-else: jar(o['jar'], 0., o['turn'])
+        y0, y1, nt = J['band']; teeth = lambda r, y, a: (r, np.where((y > y1 - 1.15) & (np.sin((a - turn) * nt + .7) < 0), y1 - 1.15, y)); B = [[31.9, y0], [32.85, y0], [33.1, y0 + .25], [33.1, y1 - 1.2], [33.1, y1 - .2], [32.95, y1], [31.9, y1], [31.9, y1 - 1.2], [31.9, y0]]; b = lathe('band', B, cap, n=960, f=teeth); b.data.set_sharp_from_angle(angle=math.radians(40)); obs.append(b)
+    return obs
+def jar(name, x, turn): return body(name, x, o['level'], o['stream']) + dress(name, x, turn, not o['open'])
+if o['film']: o['turn'] = 0
+OBS = jar('j500', -43., o['turn']) + jar('j250', 43., o['turn']) if o['both'] else jar(o['jar'], 0., o['turn'])
 
 # ---------- table, room, light ----------
-quad('table', [(-1100, -520, 0), (1100, -520, 0), (1100, 460, 0), (-1100, 460, 0)], wood)
+TABLE = quad('table', [(-1100, -520, 0), (1100, -520, 0), (1100, 460, 0), (-1100, 460, 0)], wood)
 def stand(name, az, w, h, dist, L, y0=2, **k):  # a panel that stands on the table and faces the jar
     c = np.array([math.sin(az), -math.cos(az)]) * dist; s = np.array([-math.cos(az), -math.sin(az)]) * w / 2; ob = quad(name, [(*(c + s), y0), (*(c - s), y0), (*(c - s), y0 + h), (*(c + s), y0 + h)], lamp(name, L, **k)); return ob
 EV = o['set'] == 'evening'; K = np.array((1.55, 1.18, .82) if EV else (1., .97, .91)) * (1.25 if EV else o['key']); stand('key', -1.309, 205, 440, 245, tuple(K), grad=.30); stand('fill', 1.396, 120, 400, 250, tuple(K * o['fill']))
@@ -115,6 +130,36 @@ r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = o['w'], o['
 cy.max_bounces = 20; cy.transmission_bounces = 18; cy.glossy_bounces = 8; cy.diffuse_bounces = 5; cy.volume_bounces = 5; cy.transparent_max_bounces = 8; cy.caustics_reflective = True; cy.caustics_refractive = True; cy.blur_glossy = .3; cy.sample_clamp_indirect = 12; cy.sample_clamp_direct = 0; cy.filter_width = 1.4
 if o['gpu']:
     pf = bpy.context.preferences.addons['cycles'].preferences; pf.compute_device_type = 'METAL'; pf.get_devices(); [setattr(d, 'use', d.type == 'METAL') for d in pf.devices]; cy.device = 'GPU'
-sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = o['look']; sc.view_settings.exposure = o['exp']; r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'; r.filepath = os.path.abspath(OUT); t1 = time.time(); bpy.ops.render.render(write_still=True); print('RENDER', OUT, f'scene {t1 - T0:.1f} s, render {time.time() - t1:.1f} s')
-if o.get('exr'): r.image_settings.file_format = 'OPEN_EXR'; bpy.data.images['Render Result'].save_render(OUT.replace('.png', '.exr'))
-if o.get('blend'): bpy.ops.wm.save_as_mainfile(filepath=OUT.replace('.png', '.blend'))
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = o['look']; sc.view_settings.exposure = o['exp']; r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'
+if o['cut']: TABLE.visible_camera = False; r.film_transparent = True; cy.film_transparent_glass = True; cy.film_transparent_roughness = .2; r.image_settings.color_mode = 'RGBA'
+def shoot(path): r.filepath = os.path.abspath(path); t1 = time.time(); bpy.ops.render.render(write_still=True); return time.time() - t1
+if not o['film']:
+    s_ = time.time() - T0; print('RENDER', OUT, f'scene {s_:.1f} s, render {shoot(OUT):.1f} s')
+    if o.get('exr'): r.image_settings.file_format = 'OPEN_EXR'; bpy.data.images['Render Result'].save_render(OUT.replace('.png', '.exr'))
+    if o.get('blend'): bpy.ops.wm.save_as_mainfile(filepath=OUT.replace('.png', '.blend'))
+    sys.exit()
+
+# ---------- film ----------
+os.makedirs(OUT, exist_ok=True); N = round(o['secs'] * o['fps']); r.image_settings.color_depth = '8'; r.dither_intensity = 1.; r.use_persistent_data = True; cy.use_animated_seed = False  # the same noise in every frame: the still parts do not flicker
+io = lambda x: (lambda x: x * x * (3 - 2 * x))(min(1, max(0, x))); J = JARS[o['jar']]; walls = OBS[:2]; last = None
+def fill(s):  # seconds -> level, stream, end of the stream, height and turn of the lid
+    pour, k = 5.6, o['secs'] / 10; s /= k; f = min(1, s / pour); f = f - .06 * math.sin(math.pi * f) * f; H = 9 + (J['honey'] - 9) * f; thin = io((s - pour + .5) / .7); st = 3.6 - 3.2 * thin; end = 300 if s < pour + .15 else H + max(0, 1 - ((s - pour - .15) / .32) ** 2) * 200
+    if s > pour + .44: st = 0
+    d = min(1, max(0, (s - 6.3) / 1.5)); up = 7.5 + 150 * (1 - d) ** 3; w = io((s - 7.75) / 1.25); return H, st, end, (up if d < 1 else 7.5 * (1 - w)), w * 1.25 * 2 * math.pi
+if o['border']: r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = o['border']; r.image_settings.color_mode = 'RGBA'
+for i in range(*(o['part'] or (0, N))):
+    path = f'{OUT}/f{i:04d}.png'
+    if os.path.exists(path) and os.path.getsize(path) > 1000: continue
+    if o['film'] == 'turn':
+        for ob in OBS: ob.rotation_euler.z = 2 * math.pi * i / N
+    else:
+        H, st, end, lift, tw = fill(i / o['fps'])
+        if (H, st, end if st else 0) != last:
+            for ob in walls: me = ob.data; bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
+            walls = body(o['jar'], 0., H, st, end); last = (H, st, end if st else 0)
+        for ob in OBS[3:]:  # the lid, with the blur of a real shutter (half a frame)
+            ob.animation_data_clear(); ob.hide_render = lift > 155
+            for d in (-1, 0, 1): _, _, _, z, a = fill((i + d) / o['fps']); ob.location.z = z * U; ob.rotation_euler.z = a; ob.keyframe_insert('location', index=2, frame=i + d); ob.keyframe_insert('rotation_euler', index=2, frame=i + d)
+        r.use_motion_blur = 0 < lift < 155; r.motion_blur_shutter = .5; sc.frame_set(i)
+    tmp = f'{OUT}/_doing.png'; s = shoot(tmp); os.replace(tmp, path); print('FRAME', i, N, f'{s:.1f} s', flush=True)
+print('FILM READY', OUT)

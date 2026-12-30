@@ -48,7 +48,7 @@ python3 -m http.server 8000
 
 | File | Shows | Length |
 |---|---|---|
-| `turn.mp4` | the jar turns once. It loops with no jump | 8 s |
+| `turn.mp4` | the jar turns once, at 60 frames per second. It loops with no jump | 8 s |
 | `fill.mp4` | the honey falls in, the label goes on, the lid closes | 11 s |
 | `dip.mp4` | the lid comes off and a dipper pulls honey out | 10.5 s |
 
