@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-set="day"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Mariastella honey in 3D</title>
+<meta name="description" content="The Mariastella honey jars as live 3D models, with their angles, animations, stills and clips."><meta name="theme-color" content="#b89a72"><link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&display=swap" media="print" onload="this.media='all'"><link rel="preload" as="image" href="assets/poster.webp" media="(min-width:821px), (min-aspect-ratio:4/5)" fetchpriority="high"><link rel="preload" as="image" href="assets/poster-phone.webp" media="(max-width:820px) and (max-aspect-ratio:4/5)" fetchpriority="high"><link rel="modulepreload" href="honey-jar.js"><link rel="preload" as="image" href="assets/label-500.webp" crossorigin><link rel="preload" as="image" href="assets/sun-day-j500.webp" crossorigin><link rel="preload" as="image" href="assets/room-day.webp" crossorigin><link rel="preload" as="image" href="assets/back-day.webp" crossorigin><link rel="preload" as="image" href="assets/film.webp" crossorigin><link rel="preload" as="image" href="assets/wear.webp" crossorigin><link rel="preload" as="image" href="assets/wood.webp" crossorigin><link rel="preload" as="fetch" href="assets/light-day-j500.bin" crossorigin>
+<style>
+:root{--bg:#d3dbd0;--ink:#150d06;--soft:#1f140b}
+[data-set=evening]{--bg:#1a110a;--ink:#fff4e4;--soft:#f6e4ca}
+[data-set=evening] .stage{background:linear-gradient(90deg,#190c03a6,#190c0300 30%,#190c0300 70%,#190c03a6)}
+*{box-sizing:border-box;min-width:0}html{background:var(--bg)}body{margin:0;color:var(--ink);font:500 16px/1.45 Barlow,Arial,sans-serif;overflow-x:clip;transition:color .4s}
+canvas,.poster{position:fixed;inset:0;width:100%;height:100lvh;display:block}canvas{cursor:grab;opacity:0;transition:opacity .5s}canvas.on{opacity:1}canvas:active{cursor:grabbing}.poster,.poster img{width:100%;height:100lvh;object-fit:cover}.poster{z-index:-1}.on~.poster{visibility:hidden;transition:visibility 0s .6s}
+main{position:relative;pointer-events:none}main button,main a,.shots{pointer-events:auto}
+.stage{min-height:100svh;padding:clamp(18px,3vw,44px) max(4vw,16px);display:grid;grid-template:"t l" auto "a m" 1fr/1fr 1fr;gap:20px}
+h1{font:400 clamp(40px,5vw,72px)/.92 "Bebas Neue",Impact,sans-serif;margin:0;letter-spacing:.005em}.stage p{margin:8px 0 0;color:var(--soft)}
+.t{grid-area:t}.l{grid-area:l;display:grid;justify-items:end;align-content:start}.a{grid-area:a;align-self:end}.m{grid-area:m;align-self:end;display:grid;gap:22px;text-align:right;justify-items:end}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;color:var(--soft);font-size:14px;margin-bottom:2px}.m legend,.l legend{margin-left:auto}
+fieldset button{all:unset;pointer-events:auto;box-sizing:border-box;display:block;width:fit-content;cursor:pointer;padding:5px 0;min-height:36px;font:600 19px/26px Barlow,Arial,sans-serif;color:var(--ink);text-decoration:underline 2px transparent;text-underline-offset:6px;transition:text-decoration-color .2s,transform .12s}
+.m button,.l button{margin-left:auto}fieldset button:active{transform:scale(.97)}fieldset button[aria-pressed=true]{text-decoration-color:currentColor}fieldset button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(hover:hover){fieldset button:hover{text-decoration-color:currentColor}}.row{display:flex;gap:18px}
+.story{height:420vh}.story ol{position:sticky;top:0;height:100svh;margin:0;padding:clamp(18px,3vw,44px) max(4vw,16px);list-style:none;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.story li{font:400 clamp(28px,3.4vw,48px)/1 "Bebas Neue",Impact,sans-serif;opacity:.55;transition:opacity .3s}.story li.on{opacity:1}
+.shots{position:relative;background:var(--bg);padding:clamp(48px,7vw,110px) max(4vw,16px);transition:background .4s}.shots h2{font:400 clamp(34px,4vw,56px)/.95 "Bebas Neue",Impact,sans-serif;margin:0 0 6px}.shots h2~h2{margin-top:clamp(48px,6vw,90px)}.shots p{margin:0 0 22px;color:var(--soft);max-width:60ch}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,18px)}.g img,.g video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#0002}
+@media(max-width:820px){.stage{grid-template:"t l" auto "x x" 1fr "a a" auto "m m" auto/1fr auto;gap:0 14px;padding-bottom:14px}.a>div,.m>fieldset>div,.m .row{display:flex;flex-wrap:wrap;gap:0 16px}.m{justify-items:start;text-align:left;gap:4px;grid-template-columns:1fr auto}.m legend{margin:0}.m button{margin:0}.a{margin-bottom:4px}fieldset button{font-size:16px;line-height:24px;min-height:44px;padding:9px 0}legend{margin:0;font-size:13px}
+ [data-set=evening] .stage{background:linear-gradient(#190c0300 58%,#190c03b0 78%)}.story ol{justify-content:flex-end;padding-bottom:26px}.g{gap:8px}}
+/* a phone with its browser bars showing */
+@media(max-width:520px) and (max-height:770px){h1{font-size:40px!important}.stage p{margin-top:4px}.stage fieldset button{min-height:38px;padding:7px 0}.stage legend{line-height:16px}.stage .m{gap:0 4px}}@media(max-width:520px) and (max-height:610px){.stage legend{display:none}h1{font-size:34px!important}.stage p{margin-top:0}}
+@media(max-width:520px){.g{grid-template-columns:1fr}h1{font-size:54px}.shots h2{font-size:38px}.story li{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Mariastella honey jar in 3D, drag to turn it"></canvas><picture class="poster"><source media="(max-width:820px) and (max-aspect-ratio:4/5)" srcset="assets/poster-phone.webp"><img src="assets/poster.webp" alt="Mariastella honey jar, 500 g, on a kitchen table" width="3456" height="1440" fetchpriority="high"></picture>
+<main><section class="stage">
+<div class="t"><h1>Mariastella<br>honey jars</h1><p>Drag the jar to turn it.</p></div>
+<fieldset class="l" id="light"><legend>Light</legend><button data-v="day" aria-pressed="true">Morning</button><button data-v="evening" aria-pressed="false">Evening</button></fieldset>
+<fieldset class="a" id="angle"><legend>Angle</legend><div><button data-v="front">Front</button><button data-v="low">Low</button><button data-v="above">From above</button><button data-v="lid">Lid</button><button data-v="close">Up close</button><button data-v="benefits">Benefits side</button><button data-v="facts">Beehive side</button></div></fieldset>
+<div class="m"><fieldset id="play"><legend>Animation</legend><div><button data-v="spin">Full turn</button><button data-v="make">Fill it</button><button data-v="open">Dip the honey</button><button data-v="label">Open the label</button></div></fieldset>
+<fieldset id="size"><legend>Jar</legend><div class="row"><button data-v="j500" aria-pressed="true">500 g</button><button data-v="j250" aria-pressed="false">250 g</button><button data-v="both" aria-pressed="false">Both</button></div></fieldset></div>
+</section>
+<section class="story" aria-label="The jar fills as you scroll"><ol><li>The empty jar</li><li>Honey goes in</li><li>The label goes on</li><li>The lid closes</li></ol></section>
+<section class="shots"><h2>Stills</h2><p>Photos of the same jars, made on the computer.</p><div class="g" id="stills"></div><h2>Clips</h2><p>The same model on video, ready for posts and ads.</p><div class="g" id="clips"></div></section></main>
+<script type="module">
+import { HoneyJar, VIEWS, SETS } from './honey-jar.js';
+const $ = (s) => document.querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(max-width: 820px) and (max-aspect-ratio: 4/5)');
+$('#stills').innerHTML = [['still-morning', '500 g jar in morning sun'], ['still-above', '500 g jar seen from above'], ['still-close', 'The label up close'], ['still-250', '250 g jar in morning sun'], ['still-both', 'The 500 g and 250 g jars together'], ['still-evening', '500 g jar by lamp light']].map(([f, a]) => `<img src="media/${f}.webp" alt="${a}" loading="lazy" width="1080" height="1350">`).join('');
+$('#clips').innerHTML = [['spin', 'The jar turns once'], ['make', 'The jar fills and closes'], ['open', 'The dipper pulls honey out']].map(([f, a]) => `<video src="media/${f}.mp4" poster="media/${f}.webp" aria-label="${a}" muted loop playsinline preload="none" ${calm ? 'controls' : ''} width="1080" height="1350"></video>`).join('');
+if (!calm) { const vo = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: .3 }); document.querySelectorAll('video').forEach((v) => vo.observe(v)); }
+const press = (id, v) => $(id).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
+try {
+  const H = (window.H = new HoneyJar($('#c'), { set: 'day', size: 'j500', spin: !calm })); await H.ready(); const place = () => { H.shift = phone.matches ? [0, .09] : [0, 0]; H.narrow = phone.matches ? 1.7333 : 0; /* on a phone the jar follows the height, like the photo */ H.dirty = 1; }; place(); phone.addEventListener('change', place);
+  // the page opens on a photo made in Blender, same camera as the model. Touch anything and the live jar takes its place; back at the front, the photo returns
+  H.hold = true; H.frame(performance.now(), .016); H.run(); press('#angle', 'front'); const cv = $('#c'); let rest; const front = () => $('#angle [data-v=front]').ariaPressed === 'true';
+  const live = () => { clearTimeout(rest); H.dirty = 1; cv.classList.add('on'); }, still = () => H.now === 'j500' && root.dataset.set === 'day';
+  const home = (ms = 1100) => { H.goto(VIEWS.front, ms); press('#angle', 'front'); clearTimeout(rest); rest = setTimeout(settle, ms + 250); };
+  const settle = () => { if (!front()) return; if (H.anim || H.drag || H.moving || H.vt || scrollY > innerHeight * .3) { rest = setTimeout(settle, 250); return; } if (still()) { H.turn = 0; H.dirty = 1; cv.classList.remove('on'); } else H.hold = calm; };
+  const go = (v) => { live(); next = null; const was = H.anim?.name; press('#angle', v); press('#play'); if (was === 'label') { H.play('wrap'); H.onend = () => { v === 'front' ? home() : H.goto(VIEWS[v]); H.onend = null; }; } else { H.stop(); v === 'front' ? home() : H.goto(VIEWS[v]); } };
+  $('#angle').addEventListener('click', (e) => e.target.dataset.v && go(e.target.dataset.v));
+  let next = null; const run = (v) => { live(); if (H.moving) { next = v; press('#play', v); return; } if (H.now === 'both' && v !== 'spin') { H.size(H.act); press('#size', H.act); } press('#play', v); press('#angle'); H.play(v); H.onend = () => { if (v === 'label') return; press('#play'); H.onend = null; home(1400); }; };
+  H.onidle = () => { const v = next; next = null; if (v) run(v); else if (front() && !H.anim) home(600); }; $('#play').addEventListener('click', (e) => { if (e.target.dataset.v) run(e.target.dataset.v); });
+  $('#light').addEventListener('click', async (e) => { const v = e.target.dataset.v; if (!v) return; live(); press('#light', v); await H.set(v); root.dataset.set = v; if (front() && !H.anim) home(600); $('meta[name=theme-color]').content = SETS[v].page; });
+  $('#size').addEventListener('click', (e) => { const v = e.target.dataset.v; if (!v) return; live(); next = null; press('#size', v); if (!H.anim) press('#play'); if (H.anim) { H.stop(); press('#play'); } if (H.v.dist < 300 || H.v.need > 1) { H.goto(VIEWS.front); press('#angle', 'front'); } H.size(v); });
+  H.ongrab = () => { live(); press('#angle'); };
+  // the scroll fills the jar; the value eases towards the scroll so the wheel never makes it jump
+  const st = $('.story'), li = [...st.querySelectorAll('li')], shots = $('.shots'); let p = 0, on = false, back;
+  const tick = () => { requestAnimationFrame(tick); const r = st.getBoundingClientRect(), h = innerHeight, t = Math.min(1, Math.max(0, -r.top / (r.height - h))), near = r.top < h * .62; H.paused = shots.getBoundingClientRect().top <= 0;
+    if (near && !on) { on = true; live(); p = 0; back = { ...H.v }; press('#play'); press('#angle'); H.goto({ el: 9, dist: 500, y: 6 }, 700); } else if (!near && on) { on = false; H.stop(); home(700); if (phone.matches) H.shift = [0, .09]; }
+    if (on) { p += (t - p) * (calm ? 1 : .13); if (Math.abs(t - p) < .0004) p = t; H.seek('make', p); if (phone.matches) H.shift = [0, .09 - .06 * Math.min(1, Math.max(0, (h * .62 - r.top) / (h * .62)))]; const k = p < .05 ? 0 : p < .515 ? 1 : p < .7 ? 2 : 3; li.forEach((x, i) => x.classList.toggle('on', i === k)); } }; tick();
+} catch (e) { console.error(e); $('#c').remove(); document.querySelectorAll('fieldset').forEach((f) => (f.hidden = true)); }
+</script></body></html>

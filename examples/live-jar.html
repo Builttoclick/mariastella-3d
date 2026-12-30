@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- The live 3D jar with a photo under it. If the browser cannot draw it, the photo stays. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live jar</title>
+<style>body{margin:0}.jar{position:relative;height:100svh}.jar img,.jar canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.jar canvas{opacity:0;transition:opacity .5s;cursor:grab}.jar canvas.on{opacity:1}</style></head><body>
+<div class="jar"><img src="../site/assets/poster.webp" alt="The 500 g Mariastella honey jar on a kitchen table"><canvas id="jar" aria-label="Honey jar in 3D, drag to turn it"></canvas></div>
+<script type="module">
+import { HoneyJar } from '../site/honey-jar.js';
+const canvas = document.getElementById('jar');
+try {
+  const jar = new HoneyJar(canvas, { base: '../site/assets/', set: 'day', size: 'j500' });
+  await jar.ready(); jar.run(); canvas.classList.add('on');
+  new IntersectionObserver(([e]) => (jar.paused = !e.isIntersecting)).observe(canvas); // stops drawing when it is off the screen
+} catch (e) { canvas.remove(); }
+</script></body></html>
