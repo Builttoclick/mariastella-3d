@@ -4,7 +4,7 @@ You are helping build the website of Mariastella Organic Honey. This folder has 
 
 ## Rules
 
-1. **Do not render.** This laptop is slow. Never install or run Blender here, and never re-encode the masters in `videos/`. Every photo and video is already final. If a new angle, light or clip is needed, write down exactly what it should show and ask for it (see "Asking for new pictures").
+1. **Do not render.** This laptop is slow. Never install or run Blender here, and never re-encode the masters in `videos/`. Every photo, cut-out and video is already final. If a new angle, light or clip is needed, write down exactly what it should show and ask for it (see "Asking for new pictures").
 2. **The jar is always clean and new.** No scratches, dust, smears, drips or fingerprints on it, and no effects over it.
 3. **Do not edit or invent label facts** (weight, dates, batch, nutrition, claims). The label belongs to Mariastella. Two things still need checking with them. The harvest date and batch on the 500 g label were copied from the 250 g one, and the green seal is missing on the 500 g.
 4. **Photo first, live 3D second.** The first thing on a page is a photo. The live jar loads behind it and takes over when the visitor touches it.
@@ -18,8 +18,11 @@ You are helping build the website of Mariastella Organic Honey. This folder has 
 | Top of the page, computer | `site/assets/poster.webp` (86 KB, 3456 x 1440) | `object-fit: cover`. JPG in `photos/opening-wide.jpg` |
 | Top of the page, phone | `site/assets/poster-phone.webp` (71 KB, 1872 x 2340) | |
 | Product cards and galleries | `site/media/still-*.webp` (about 50 KB each, 1080 x 1350) | JPG versions in `photos/` |
-| Movement | `videos/light/*.mp4` with a still as `poster` | `autoplay muted loop playsinline`. Pause them when off the screen |
-| Posts and ads | `videos/*.mp4` and `photos/*.jpg` | 4:5 |
+| Movement | `videos/light/turn.mp4`, `turn-250.mp4`, `pour.mp4` (864 x 1080, 0.3 to 0.7 MB) | poster is the `.webp` with the same name. `autoplay muted loop playsinline`. Pause them when off the screen. These look the most real |
+| Movement behind the top of the page, computer | `videos/light/turn-wide.mp4`, `turn-250-wide.mp4`, `pour-wide.mp4` (1920 x 1080, 0.3 to 0.7 MB) | same rules, poster with the same name. Phones get the 4:5 one |
+| Other clips | `videos/light/fill.mp4` (empty jar, honey, label, lid), `dip.mp4` (dipper) | made with the live model. Posters `site/media/make.webp` and `open.webp` |
+| The jar on any colour or design | `photos/cutout/500g.webp`, `250g.webp` (1600 x 2000, 0.25 and 0.14 MB) | transparent, front view, no shadow. Add a soft one under it. Resize for the web |
+| Posts and ads | `videos/*.mp4` and `photos/*.jpg` | 4:5. Wide masters and PNG cut-outs are online, links in README.md |
 | Turning the jar by hand | `site/honey-jar.js` + `site/assets/` | below |
 
 Give every image and video `width` and `height` so the page does not jump, `loading="lazy"` below the first screen, and an `alt` that says what it shows.
@@ -89,7 +92,8 @@ jar.run();
 - `jar.size()` takes about a second. Wait for `jar.onidle` before you start an animation.
 - In React or Next.js create it inside `useEffect`, only in the browser, and only once. There is no dispose call, so keep the canvas mounted.
 - Respect `prefers-reduced-motion`: pass `spin: false` and show a photo or a video with controls.
-- The canvas is opaque, with the table and the kitchen in the picture. There is no transparent version.
+- The canvas is opaque, with the table and the kitchen in the picture. The live jar has no transparent version. For a jar with no background use `photos/cutout/`.
+- `pour.mp4` and `fill.mp4` end with a full jar and start with an empty one, so a loop jumps. Play them once and leave the last frame.
 
 ### The photo that turns into 3D
 
